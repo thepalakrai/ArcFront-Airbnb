@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+html, body { background: #fff; color: #222; }
+body { font-family: theme("fontFamily.sans"); -webkit-font-smoothing: antialiased; }
+
+.dark body, .dark html { background: #121212; color: #f0f0f0; }
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-brand to-brand-deeper px-6 py-3 text-base font-semibold text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-dark {
+    @apply inline-flex items-center justify-center rounded-lg bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-black active:scale-[0.98] disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-lg border border-ink px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-wash active:scale-[0.98] disabled:opacity-50;
+  }
+  .input {
+    @apply w-full rounded-lg border border-[#b0b0b0] bg-white px-3 py-3 text-base text-ink outline-none transition focus:border-ink focus:ring-1 focus:ring-ink;
+  }
+  .chip {
+    @apply rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-ink;
+  }
+  .chip-active { @apply border-ink bg-wash font-semibold ring-1 ring-ink; }
+  .page-x { @apply mx-auto w-full max-w-[1760px] px-5 sm:px-10 xl:px-20; }
+  .page-narrow { @apply mx-auto w-full max-w-[1120px] px-5 sm:px-10; }
+}
+
+/* hide scrollbar on horizontal strips */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* skeleton shimmer */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: #ebebeb; }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+  animation: shimmer 1.4s infinite;
+}

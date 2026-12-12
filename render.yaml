@@ -1,0 +1,18 @@
+# Render blueprint for the FastAPI backend (frontend goes on Vercel).
+services:
+  - type: web
+    name: stayly-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: CORS_ORIGINS
+        value: https://YOUR-APP.vercel.app
+    # NOTE: the free plan has an ephemeral disk, so SQLite is re-created and
+    # re-seeded on every restart. Attach a persistent disk and set
+    # DATABASE_URL=sqlite:////var/data/airbnb.db to keep bookings across deploys.

@@ -1,0 +1,17 @@
+# python
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/*.db
+
+# node / next
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# misc
+.DS_Store
