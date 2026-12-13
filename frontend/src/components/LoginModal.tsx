@@ -29,7 +29,7 @@ export default function LoginModal() {
         onMouseDown={(e) => e.stopPropagation()}
         className="no-scrollbar relative max-h-[92vh] w-full max-w-[520px] animate-slideUp overflow-y-auto rounded-3xl bg-white px-8 pb-9 pt-12 shadow-pop sm:px-10"
       >
-        <button onClick={closeLogin} aria-label="Close" className="absolute right-5 top-5 rounded-full p-1.5 transition hover:bg-wash">
+        <button onClick={closeLogin} aria-label="Close" className="absolute right-5 top-5 rounded-full p-1.5 transition hover:bg-wash focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink">
           <X size={18} />
         </button>
         <AuthContent onDone={closeLogin} />

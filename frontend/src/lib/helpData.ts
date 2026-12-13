@@ -15,201 +15,342 @@ export interface HelpArticle {
   related: string[];
 }
 
-const desktopCurrencySteps = [
-  { platform: "Desktop", items: ["Click Menu", "Click Languages & currency", "Click Currency, and choose your currency"] },
-  { platform: "iOS app", items: ["Tap Profile, then Account settings", "Tap Languages & currency", "Tap Currency and choose your currency"] },
-  { platform: "Android app", items: ["Tap Profile, then Account settings", "Tap Languages & currency", "Tap Currency and choose your currency"] },
-  { platform: "Mobile browser", items: ["Tap the menu icon, then Languages & currency", "Tap Currency and choose your currency"] },
+const DEMO_NOTE =
+  "Stayly is a college demo project: no real payments are processed, no money moves and no card details are collected.";
+
+const currencySteps = [
+  { platform: "Desktop", items: ["Click the globe icon in the header", "Choose the Currency tab", "Pick your currency"] },
+  { platform: "Mobile browser", items: ["Tap the globe icon or open the menu", "Choose Language & currency", "Pick your currency"] },
 ];
 
 export const HELP_ARTICLES: HelpArticle[] = [
+  // ------------------------------------------------------------------ account & preferences
   {
     id: "2651",
-    title: "Changing the language on Airbnb",
+    title: "Changing the language on Stayly",
     category: "How-to",
-    breadcrumb: ["Home", "All topics", "Your account", "Managing your account", "Editing your account details"],
-    summary: "Mother tongue or another one? You can change your preferences at any time to browse Stayly in the language of your choice.",
+    breadcrumb: ["Home", "All topics", "Your account", "Preferences"],
+    summary: "You can switch the language of the interface at any time. Some languages are fully translated; others fall back to English.",
     sections: [
       {
-        heading: "Update your preferred language",
+        heading: "Update your language",
         steps: [
-          { platform: "Desktop", items: ["Click Menu, click Account settings, then click Languages & translation", "Under Preferred language, click Edit", "Select your preferred language and click Save"] },
-          { platform: "iOS app", items: ["Tap Profile, then Account settings", "Tap Languages & translation", "Under Preferred language, tap Edit", "Select your preferred language and tap Save"] },
-          { platform: "Android app", items: ["Tap Profile, then Account settings", "Tap Languages & translation", "Under Preferred language, tap Edit", "Select your preferred language and tap Save"] },
-          { platform: "Mobile browser", items: ["Tap the menu icon, then Account settings", "Tap Languages & translation", "Under Preferred language, tap Edit", "Select your preferred language and tap Save"] },
+          { platform: "Desktop", items: ["Click the globe icon in the header", "Choose the Language tab", "Select a language. Languages with a tick are translated"] },
+          { platform: "Mobile browser", items: ["Tap the globe icon or open the menu", "Choose Language & currency", "Select a language"] },
         ],
       },
       {
-        heading: "Temporarily change the language",
-        body: [
-          "If you'd like to temporarily browse Stayly in a different language, you can click or tap the language icon and Select a language. We'll revert back to your preferred language when you visit next time.",
-        ],
-        note: "Tip: Be sure to note which languages you speak on your profile.",
+        heading: "Which languages are translated?",
+        body: ["The interface is translated into Hindi, Spanish and French. Choosing any other language keeps the text in English but still applies the language setting (for example right-to-left layout for Arabic)."],
+        note: "Tip: list the languages you speak on your profile so hosts and guests know how to talk to you.",
       },
     ],
-    related: ["280", "3371", "95"],
+    related: ["280", "3371"],
   },
   {
     id: "3371",
-    title: "Set or change your default payment currency",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Payments", "Payment methods"],
-    summary: "You can change your display currency at any time, and select your payment currency when booking a new reservation.",
+    title: "Set or change your display currency",
+    category: "How-to",
+    breadcrumb: ["Home", "All topics", "Payments", "Currency"],
+    summary: "Prices are stored in Indian rupees and converted to the currency you choose for display.",
     sections: [
+      { heading: "Change your currency", steps: currencySteps },
       {
-        heading: "Change your default currency",
-        body: ["Just know that we only show the currencies in which we can process payments."],
-        steps: desktopCurrencySteps,
-      },
-      {
-        heading: "Change the currency when paying for a reservation",
+        heading: "How conversion works",
         body: [
-          "You can also change your currency when booking a reservation. Under Price details, click or tap the currency next to your total to change your selection.",
-          "If there are restrictions on the currency at the time of payment, you may need to update your currency. Learn more about supported currencies.",
+          "Stayly fetches exchange rates from the server and falls back to built-in approximate rates if they are unavailable. Converted prices are for display only.",
         ],
-      },
-      {
-        heading: "When you can't change your currency",
-        body: ["Once you've made a payment on a reservation, the currency can't be changed for that whole reservation. This includes any upcoming installment payments."],
+        note: DEMO_NOTE,
       },
     ],
-    related: ["3796", "95", "214"],
-  },
-  {
-    id: "3796",
-    title: "Set your default payment currency",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Payments", "Payment methods"],
-    summary: "Stayly supports a number of different currencies to give you more flexibility when you stay with us.",
-    sections: [
-      {
-        heading: "Set your default currency",
-        body: ["The prices on Stayly will show in your default currency, which you can change at any time. Note: We only show the currencies in which we can process payments."],
-        steps: desktopCurrencySteps,
-      },
-    ],
-    related: ["3371", "95"],
+    related: ["95", "214"],
   },
   {
     id: "95",
-    title: "Supported currencies and currency fees",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Payments", "Payment methods"],
-    summary: "Stayly offers a number of payment options in various currencies, allowing you to select your default currency and change it at any time.",
+    title: "Supported currencies and exchange rates",
+    category: "How-to",
+    breadcrumb: ["Home", "All topics", "Payments", "Currency"],
+    summary: "Every listing is priced in INR. Other currencies are an approximate conversion.",
     sections: [
-      { heading: "Prices will show in the currency you've selected", body: ["Stayly displays prices in the currency you selected. If you change the currency at any point while booking, the price will automatically update in the new currency."] },
-      { heading: "Selected currency may not be supported by your payment method", body: ["Some currencies may not be available for all payment methods. If your payment method doesn't support the currency you've chosen, you can select a different currency at checkout."] },
-      { heading: "Service fee may change when paying in a currency that's different than the listing currency", body: ["The service fee may vary slightly based on the currency you choose to pay in."] },
-      { heading: "Third-party fees may apply", body: ["Your bank or card issuer may charge foreign transaction fees. Check with your provider for details."] },
-      { heading: "Cross-border fees may apply", body: ["Additional fees may apply when the listing currency and your payment currency are different."] },
+      { heading: "Prices will show in the currency you've selected", body: ["The nightly price, cleaning fee, service fee and total all convert using the same rate, so the breakdown always adds up."] },
+      { heading: "Rates are approximate", body: ["Rates come from a public exchange-rate feed when available, otherwise from a static table bundled with the app. Rounding can make totals differ by a unit or two."] },
+      { heading: "No real charges", body: ["Because this demo doesn't process payments, no currency conversion fee is ever charged."] },
     ],
-    related: ["3371", "3796"],
+    related: ["3371", "214"],
   },
   {
     id: "280",
-    title: "Quick access to all your essential account settings",
+    title: "Your account settings",
     category: "How-to",
-    breadcrumb: ["Home", "All topics", "Your account", "Managing your account", "Editing your account details"],
-    summary: "Once you're logged in to Stayly, your Account settings is a convenient place to access any personal settings and preferences.",
+    breadcrumb: ["Home", "All topics", "Your account", "Managing your account"],
+    summary: "Account settings is where you edit your profile and secure your account.",
     sections: [
       {
-        heading: "What you can manage in Account settings",
+        heading: "What you can manage",
         body: [
-          "Personal information: View or edit your personal details, including your legal name, preferred name, phone number, email address, physical address, emergency contact and identity verification status.",
-          "Login and security: Update your password and secure your account with two-factor authentication, view device history and approve shared access to your account.",
-          "Privacy and sharing: Turn read receipts on or off, allow search engines to include your listing in results, update review settings, request your personal data and choose what information is shared with third parties.",
-          "Notifications: Choose notification preferences for your account, including offers and updates, and how you want to be contacted.",
-          "Payments and payouts: Add payment methods, review your payments, view credits and coupons, add or change a payout method and view your earnings dashboard.",
-          "Translation: Select whether you want reviews, descriptions and messages automatically translated into the language you've set to view Stayly in.",
-          "Taxes: Manage taxpayer information and your tax documents.",
-          "Professional hosting tools: Manage several properties in one place.",
-          "Accessibility: Choose whether you prefer infinite scroll, and add zoom and pan controls to maps.",
+          "Profile: your name, photo, bio, phone number and the languages you speak. This is what hosts and guests see.",
+          "Login and security: change your password, verify your email address and turn on two-factor authentication.",
+          "Notifications: the bell in the header lists booking, message and review updates.",
+          "Display: choose your language and the currency used to show prices.",
         ],
       },
     ],
-    related: ["2651", "211"],
+    related: ["two-factor", "2651"],
+  },
+  {
+    id: "two-factor",
+    title: "Two-factor authentication (2FA)",
+    category: "Account security",
+    breadcrumb: ["Home", "All topics", "Your account", "Login and security"],
+    summary: "Add a second step to logging in using an authenticator app that generates a 6-digit code.",
+    sections: [
+      {
+        heading: "Turn on two-factor authentication",
+        steps: [
+          { platform: "Desktop", items: [
+            "Open Account settings and go to Login and security",
+            "Choose Set up two-factor authentication",
+            "Scan the QR code (or enter the secret key) in an authenticator app such as Google Authenticator or Authy",
+            "Type the 6-digit code from the app to confirm",
+          ] },
+        ],
+      },
+      {
+        heading: "Logging in with 2FA",
+        body: ["After you enter your email and password, Stayly asks for the current 6-digit code from your authenticator app. Codes change every 30 seconds."],
+      },
+      {
+        heading: "Turning it off",
+        body: ["You can disable 2FA from the same page. You'll be asked for a current code so that nobody else can switch it off for you."],
+        note: "Keep your authenticator app safe. If you lose access to it you won't be able to log in, so contact support using the form on the Help Centre page.",
+      },
+    ],
+    related: ["280", "reporting"],
+  },
+
+  // ------------------------------------------------------------------ bookings & payments
+  {
+    id: "cancellation-policies",
+    title: "Booking and cancellation policies",
+    category: "Reservations",
+    breadcrumb: ["Home", "All topics", "Reservations", "Cancellations"],
+    summary: "Each listing shows a cancellation policy — Flexible, Moderate or Strict — before you book.",
+    sections: [
+      {
+        heading: "The three policies",
+        body: [
+          "Flexible: the most guest-friendly option, with a full refund if you cancel shortly before check-in.",
+          "Moderate: a full refund if you cancel several days ahead, with a partial refund closer to the date.",
+          "Strict: the host keeps more of the booking value when you cancel, so choose it only if your plans are firm.",
+        ],
+      },
+      {
+        heading: "Where to find it",
+        body: ["The policy is shown on the listing page under \"Things to know\", on the checkout page, and again on your booking confirmation in Trips. You can also filter search results by Flexible cancellation."],
+      },
+      {
+        heading: "Cancelling a booking",
+        steps: [
+          { platform: "Desktop", items: ["Open Trips", "Select the upcoming booking", "Choose Cancel reservation and confirm"] },
+          { platform: "Mobile browser", items: ["Open the menu, then Trips", "Select the upcoming booking", "Choose Cancel reservation and confirm"] },
+        ],
+        note: `${DEMO_NOTE} The policy tells you what a refund would be in a real service, but in this demo the booking is simply marked cancelled and no money is returned.`,
+      },
+    ],
+    related: ["211", "214"],
   },
   {
     id: "211",
     title: "Cancel your home reservation as a guest",
     category: "How-to • Guest",
     breadcrumb: ["Home", "All topics", "Reservations", "Cancellations"],
-    summary: "You can cancel or make changes to your home reservation in your trips.",
+    summary: "You can cancel an upcoming reservation from your trips.",
     sections: [
-      { heading: "Cancel your reservation", steps: [
-        { platform: "Desktop", items: ["Click Trips", "Find your upcoming trip and click it", "Click Cancel reservation, then follow the instructions"] },
-        { platform: "iOS app", items: ["Tap Trips", "Select your trip", "Tap Cancel reservation and follow the instructions"] },
-        { platform: "Android app", items: ["Tap Trips", "Select your trip", "Tap Cancel reservation and follow the instructions"] },
-        { platform: "Mobile browser", items: ["Tap the menu icon, then Trips", "Select your trip", "Tap Cancel reservation"] },
-      ] },
-      { heading: "Refunds", body: ["Your refund is based on the host's cancellation policy, which you can find on your confirmation and in your trip details."] },
+      {
+        heading: "Cancel your reservation",
+        steps: [
+          { platform: "Desktop", items: ["Click Trips", "Find your upcoming trip and open it", "Click Cancel reservation, then confirm"] },
+          { platform: "Mobile browser", items: ["Open the menu, then Trips", "Select your trip", "Tap Cancel reservation and confirm"] },
+        ],
+      },
+      { heading: "Refunds", body: ["The refund you would receive depends on the host's cancellation policy. See \"Booking and cancellation policies\" for how the three policies differ. In this demo no payment is taken, so nothing is actually refunded."] },
+      { heading: "Changed your mind about dates?", body: ["There is no \"change dates\" flow yet. Cancel the reservation and book new dates, or message the host first to check availability."] },
     ],
-    related: ["213", "216"],
-  },
-  {
-    id: "212",
-    title: "Change the date or time of your service or experience reservation",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Reservations", "Changes"],
-    summary: "When you book a service or experience, you can update the date or time depending on your host's availability and their cancellation policy.",
-    sections: [
-      { heading: "Request a change", body: ["Open your trip, select the reservation and choose Change reservation. Pick a new date or time and send your request to the host."] },
-      { heading: "If the host isn't available", body: ["If the host can't accommodate your request, you can cancel and get a refund according to the cancellation policy."] },
-    ],
-    related: ["211", "213"],
+    related: ["cancellation-policies", "213"],
   },
   {
     id: "213",
-    title: "If your host cancels your home reservation",
+    title: "If your host cancels your reservation",
     category: "How-to • Guest",
     breadcrumb: ["Home", "All topics", "Reservations", "Cancellations"],
-    summary: "If your reservation is cancelled by your host, you'll get a full refund or we'll help you rebook a similar place to stay.",
+    summary: "Hosts can decline or cancel bookings, and you are notified straight away.",
     sections: [
-      { heading: "What happens next", body: ["We'll let you know as soon as your host cancels. You'll get a full refund, or we'll help you find a similar place at a comparable price, depending on availability."] },
-      { heading: "Rebooking another stay", body: ["Our support team can help you find alternative stays and may cover the difference in price for a comparable listing."] },
+      { heading: "What happens next", body: ["You'll get a notification and the trip shows as cancelled in Trips. Use Messages or the Contact support form on the Help Centre page if you need help finding another stay."] },
     ],
-    related: ["211", "95"],
+    related: ["211", "messaging"],
   },
   {
     id: "214",
-    title: "Payment methods accepted",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Payments", "Payment methods"],
-    summary: "We support different payment methods depending on the country your payment account is located in.",
+    title: "How payments work in this demo",
+    category: "Payments",
+    breadcrumb: ["Home", "All topics", "Payments"],
+    summary: "Checkout shows a realistic price breakdown, but Stayly doesn't charge you.",
     sections: [
-      { heading: "Common payment methods", body: ["Most guests can pay with a credit or debit card, PayPal, Apple Pay, Google Pay, or a gift card. Available methods are shown at checkout."] },
-      { heading: "Payment methods by region", body: ["Some payment options are only available in certain countries. If a method isn't shown at checkout, it isn't available for your reservation."] },
+      {
+        heading: "What you'll see at checkout",
+        body: ["A price breakdown (nightly rate, cleaning fee, service fee and total) for the dates you chose, in your selected currency. Confirming creates a booking record."],
+      },
+      {
+        heading: "What does not happen",
+        body: ["Checkout includes a simulated card step so you can try the full flow with the test card 4242 4242 4242 4242. The details stay in the form: they are never sent or stored, no payment provider is contacted, and no money moves. There are no saved payment methods and no payouts for hosts."],
+        note: "Never enter real card numbers anywhere on this site. If you are asked to pay outside Stayly, report it.",
+      },
     ],
-    related: ["215", "95"],
+    related: ["cancellation-policies", "95"],
   },
   {
-    id: "215",
-    title: "Add or remove a payment method",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Payments", "Payment methods"],
-    summary: "Find out how to manage your payment methods.",
+    id: "212",
+    title: "About Experiences and Services",
+    category: "Experiences and services",
+    breadcrumb: ["Home", "All topics", "Experiences and services"],
+    summary: "Experiences and Services are demo previews and cannot be booked yet.",
     sections: [
-      { heading: "Add a payment method", steps: [
-        { platform: "Desktop", items: ["Click Account settings", "Click Payments and payouts", "Click Add payment method and enter your details"] },
-        { platform: "iOS app", items: ["Tap Profile, then Account settings", "Tap Payments and payouts", "Tap Add payment method"] },
-        { platform: "Android app", items: ["Tap Profile, then Account settings", "Tap Payments and payouts", "Tap Add payment method"] },
-      ] },
-      { heading: "Remove a payment method", body: ["Open Payments and payouts, select the payment method and click Remove. You can't remove a method attached to an upcoming reservation."] },
+      { heading: "What are these pages?", body: ["The Experiences and Services pages show what Stayly could offer later. Each card links to stays in that city. There is no booking, hosting or payment flow for them yet."] },
+      { heading: "Looking for a stay?", body: ["Stays are the fully working part of Stayly: search, book, message hosts, review and host your own place."] },
     ],
-    related: ["214", "216"],
+    related: ["messaging", "217"],
+  },
+
+  // ------------------------------------------------------------------ reviews & trust
+  {
+    id: "reviews",
+    title: "How reviews work (double-blind)",
+    category: "Reviews",
+    breadcrumb: ["Home", "All topics", "Reviews"],
+    summary: "Guests and hosts review each other within 14 days of check-out, and reviews are revealed together.",
+    sections: [
+      {
+        heading: "The 14-day window",
+        body: ["After a stay ends, both the guest and the host have 14 days from check-out to write a review. Open Trips (guests) or your host dashboard to leave one."],
+      },
+      {
+        heading: "Revealed together",
+        body: [
+          "Reviews are double-blind: neither side can see the other's review while writing theirs. A review becomes public as soon as both people have submitted one, or when the 14-day window closes, whichever comes first.",
+          "This keeps reviews honest and prevents anyone from writing a retaliatory or flattering review in response.",
+        ],
+      },
+      {
+        heading: "What gets counted",
+        body: ["Only published guest reviews count towards a listing's rating, Guest favourite status and a host's Superhost status."],
+      },
+    ],
+    related: ["superhost", "guest-favourite"],
   },
   {
-    id: "216",
-    title: "When you'll pay for your reservation",
-    category: "How-to • Guest",
-    breadcrumb: ["Home", "All topics", "Payments", "Payment timing"],
-    summary: "Timing differs by the type of booking you're making, how you're paying and the location of the stay.",
+    id: "superhost",
+    title: "Becoming a Superhost",
+    category: "Hosting",
+    breadcrumb: ["Home", "All topics", "Hosting", "Hosting standards"],
+    summary: "Superhosts are experienced, highly rated hosts. The badge is evaluated automatically every quarter.",
     sections: [
-      { heading: "Home reservations", body: ["Most guests pay at the time of booking. For longer stays, you may pay in installments."] },
-      { heading: "Services and experiences", body: ["Payment timing depends on the host's listing and the cancellation policy shown before you book."] },
+      {
+        heading: "The criteria",
+        body: [
+          "An overall rating of 4.7 or higher from public guest reviews.",
+          "At least 5 completed stays.",
+          "A response rate of 90% or more: the share of guest enquiries you replied to.",
+        ],
+      },
+      { heading: "When it's evaluated", body: ["Stayly re-checks every host at the start of each quarter, so you can gain or lose the badge between quarters. Your host dashboard shows each criterion and how close you are."] },
+      { heading: "Tips", body: ["Reply to messages promptly (the quick-reply chips in Messages help), keep your calendar up to date and describe your place accurately."] },
     ],
-    related: ["214", "211"],
+    related: ["guest-favourite", "messaging"],
   },
+  {
+    id: "guest-favourite",
+    title: "Guest favourite listings",
+    category: "Hosting",
+    breadcrumb: ["Home", "All topics", "Hosting", "Hosting standards"],
+    summary: "Guest favourite marks listings that guests consistently rate highly.",
+    sections: [
+      {
+        heading: "How a listing earns the badge",
+        body: ["A listing is a Guest favourite when its rating is 4.6 or higher across at least 3 published reviews. The badge updates automatically as new reviews are published."],
+      },
+    ],
+    related: ["reviews", "superhost"],
+  },
+
+  // ------------------------------------------------------------------ features
+  {
+    id: "messaging",
+    title: "Messaging hosts and guests",
+    category: "Messages",
+    breadcrumb: ["Home", "All topics", "Messages"],
+    summary: "Ask questions before you book and keep every conversation in one inbox.",
+    sections: [
+      {
+        heading: "Contact a host",
+        steps: [
+          { platform: "Desktop", items: ["Open any listing", "Click Message host and write your question", "Continue the conversation in Messages"] },
+        ],
+      },
+      {
+        heading: "The inbox",
+        body: [
+          "Messages shows every conversation, with filters for Traveling, Hosting and Unread. New messages appear within a few seconds while the page is open, and the badge in the header counts what you haven't read yet.",
+          "Hosts get quick-reply chips for common answers. Press Enter to send and Shift+Enter for a new line. Messages are plain text up to 2,000 characters.",
+        ],
+        note: "Keep conversations and payments on Stayly. Never send money or share card details in a message.",
+      },
+    ],
+    related: ["superhost", "reporting"],
+  },
+  {
+    id: "wishlists",
+    title: "Wishlists and sharing",
+    category: "How-to • Guest",
+    breadcrumb: ["Home", "All topics", "Wishlists"],
+    summary: "Save places you like into named lists and share a list with friends.",
+    sections: [
+      {
+        heading: "Save a place",
+        body: ["Tap the heart on any listing. It saves to your default list, or choose Save to a list to pick or create another one."],
+      },
+      {
+        heading: "Share a list",
+        steps: [
+          { platform: "Desktop", items: ["Open Wishlists and select a list", "Turn on sharing to get a link", "Send the link to anyone. They can view it without an account, but can't edit it"] },
+        ],
+        note: "You can turn sharing off at any time and the old link stops working.",
+      },
+    ],
+    related: ["messaging", "280"],
+  },
+  {
+    id: "calendar-sync",
+    title: "Sync your host calendar with iCal",
+    category: "Hosting",
+    breadcrumb: ["Home", "All topics", "Hosting", "Calendar"],
+    summary: "Keep your Stayly availability in step with other calendars to avoid double bookings.",
+    sections: [
+      {
+        heading: "Export your Stayly calendar",
+        steps: [
+          { platform: "Desktop", items: ["Open your host dashboard and choose Calendar", "Copy the iCal export link for the listing", "Add it as a subscribed calendar in Google Calendar, Apple Calendar or Outlook"] },
+        ],
+      },
+      {
+        heading: "Import another calendar",
+        body: ["Paste the .ics link (or file contents) from another platform and Stayly blocks those dates so guests can't book them."],
+        note: "External calendars refresh on their own schedule and can take a while to update, so double-check busy dates yourself.",
+      },
+    ],
+    related: ["superhost", "cancellation-policies"],
+  },
+
+  // ------------------------------------------------------------------ community & safety
   {
     id: "217",
     title: "How we build a foundation of trust",
@@ -217,37 +358,62 @@ export const HELP_ARTICLES: HelpArticle[] = [
     breadcrumb: ["Home", "All topics", "Community policies"],
     summary: "Our community policies explain what's expected of everyone in the Stayly community.",
     sections: [
-      { heading: "Our commitment", body: ["We build a foundation of trust through verified profiles, reviews, and clear expectations for hosts and guests."] },
+      { heading: "Our commitment", body: ["We build trust through verified emails, two-way reviews and clear expectations for hosts and guests."] },
       { heading: "Anti-discrimination", body: ["Everyone is welcome. We don't tolerate discrimination based on race, ethnicity, national origin, religion, sexual orientation, gender identity or disability."] },
+      { heading: "Enforcement", body: ["Reports are reviewed by our team. Depending on what we find, a listing can be unlisted or an account suspended."] },
     ],
-    related: ["218"],
+    related: ["reporting", "218"],
   },
   {
     id: "218",
     title: "Safety tips and guidelines",
-    category: "Travel tips & inspiration",
+    category: "Safety",
     breadcrumb: ["Home", "All topics", "Safety"],
     summary: "Resources to help travellers stay safe.",
     sections: [
       { heading: "Before you travel", body: ["Read reviews, communicate through Stayly messages, and never send money outside the platform."] },
-      { heading: "During your stay", body: ["Keep your valuables secure, follow the host's house rules and contact support if something goes wrong."] },
+      { heading: "During your stay", body: ["Keep your valuables secure, follow the host's house rules and contact local emergency services first if you are in danger."] },
+      { heading: "Something wrong?", body: ["Report the listing or the person, or send a Safety concern through the Contact support form on the Help Centre page."] },
     ],
-    related: ["217", "211"],
+    related: ["reporting", "217"],
+  },
+  {
+    id: "reporting",
+    title: "Reporting a listing, a user or a safety concern",
+    category: "Safety",
+    breadcrumb: ["Home", "All topics", "Safety", "Reporting"],
+    summary: "If something doesn't look right, tell us. Reports go to the Stayly admin team.",
+    sections: [
+      {
+        heading: "How to report",
+        body: [
+          "Listing: use Report this listing on the listing page.",
+          "Person: use the report option on their profile, or the Contact support form below.",
+          "Anything else: use the Contact support form at the bottom of the Help Centre and choose a reason such as Safety concern.",
+        ],
+      },
+      {
+        heading: "What happens next",
+        body: ["An admin reviews each report and can dismiss it, mark it resolved, unlist a listing or suspend an account. You'll get a notification with the outcome, and you can follow the status of your requests on the Help Centre page while logged in."],
+        note: "For emergencies, contact local emergency services first. Stayly staff can't respond in real time.",
+      },
+    ],
+    related: ["218", "219"],
   },
   {
     id: "219",
     title: "Contact us",
     category: "Get help",
     breadcrumb: ["Home", "Get help"],
-    summary: "We'll start with some questions and get you to the right place.",
+    summary: "Send our team a support request from the Help Centre.",
     sections: [
-      { heading: "Get in touch", body: ["Tell us what you need help with and we'll connect you with the right support option. For urgent safety issues, contact local emergency services first."] },
+      { heading: "Get in touch", body: ["Use the Contact support form on the Help Centre page (/help#contact). Choose a reason, describe the problem and we'll review it. You can follow the status of your requests there too."] },
     ],
-    related: ["217", "218"],
+    related: ["reporting", "218"],
   },
 ];
 
-export const TOP_ARTICLE_IDS = ["211", "212", "213", "214", "215", "216"];
+export const TOP_ARTICLE_IDS = ["cancellation-policies", "messaging", "reviews", "wishlists", "two-factor", "214"];
 
 export const ROLES = ["Guest", "Home host", "Experience host", "Service host", "Travel admin"] as const;
 export type Role = (typeof ROLES)[number];
@@ -255,38 +421,38 @@ export type Role = (typeof ROLES)[number];
 export const ROLE_CONTENT: Record<Role, { guides: { title: string; subtitle: string; id: string }[]; top: string[] }> = {
   Guest: {
     guides: [
-      { title: "AirCover for guests", subtitle: "Book with confidence", id: "213" },
-      { title: "Essential resources for new guests", subtitle: "Everything you need for your first stay", id: "211" },
+      { title: "Booking and cancellation policies", subtitle: "Know what to expect before you book", id: "cancellation-policies" },
+      { title: "Messaging hosts", subtitle: "Ask a question before you book", id: "messaging" },
     ],
     top: TOP_ARTICLE_IDS,
   },
   "Home host": {
     guides: [
-      { title: "AirCover for Hosts", subtitle: "Protection and support for hosts", id: "217" },
-      { title: "Essential resources for new hosts", subtitle: "Get started hosting your home", id: "280" },
+      { title: "Becoming a Superhost", subtitle: "The badge criteria, evaluated every quarter", id: "superhost" },
+      { title: "Sync your calendar", subtitle: "Avoid double bookings with iCal", id: "calendar-sync" },
     ],
-    top: ["2651", "3371", "214", "215", "217", "218"],
+    top: ["superhost", "guest-favourite", "calendar-sync", "reviews", "messaging", "cancellation-policies"],
   },
   "Experience host": {
     guides: [
-      { title: "Hosting an experience", subtitle: "Share what you love with travellers", id: "212" },
-      { title: "Experience quality standards", subtitle: "What makes a great experience", id: "217" },
+      { title: "About Experiences", subtitle: "A demo preview, not bookable yet", id: "212" },
+      { title: "Community policies", subtitle: "What we expect from every host", id: "217" },
     ],
-    top: ["212", "216", "217", "218"],
+    top: ["212", "217", "218", "219"],
   },
   "Service host": {
     guides: [
-      { title: "Hosting a service", subtitle: "Offer your expertise to guests", id: "212" },
-      { title: "Service quality standards", subtitle: "Set your service up for success", id: "217" },
+      { title: "About Services", subtitle: "A demo preview, not bookable yet", id: "212" },
+      { title: "Community policies", subtitle: "What we expect from every host", id: "217" },
     ],
-    top: ["212", "216", "214", "217"],
+    top: ["212", "217", "218", "219"],
   },
   "Travel admin": {
     guides: [
-      { title: "Manage work travel", subtitle: "Tools for travel administrators", id: "280" },
-      { title: "Travel policy setup", subtitle: "Get your team travelling", id: "217" },
+      { title: "Your account settings", subtitle: "Profile, security and preferences", id: "280" },
+      { title: "How payments work in this demo", subtitle: "No real payments are processed", id: "214" },
     ],
-    top: ["280", "216", "214", "217"],
+    top: ["280", "two-factor", "214", "219"],
   },
 };
 
@@ -298,7 +464,7 @@ export function searchArticles(query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   return HELP_ARTICLES.filter((a) =>
-    `${a.title} ${a.summary} ${a.category} ${a.sections.map((s) => s.heading + " " + (s.body ?? []).join(" ")).join(" ")}`
+    `${a.title} ${a.summary} ${a.category} ${a.sections.map((s) => s.heading + " " + (s.body ?? []).join(" ") + " " + (s.note ?? "")).join(" ")}`
       .toLowerCase()
       .includes(q),
   );

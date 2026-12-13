@@ -18,15 +18,22 @@ export default function ListingCarousel({ title, items, href, query }: Props) {
   const rail = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
 
   const update = () => {
     const el = rail.current;
     if (!el) return;
     setAtStart(el.scrollLeft <= 4);
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    setOverflowing(el.scrollWidth > el.clientWidth + 4);
   };
 
-  useEffect(() => { update(); }, [items.length]);
+  // re-measure when the cards change or the window is resized (arrows are hidden when everything fits)
+  useEffect(() => {
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [items.length]);
 
   const scroll = (dir: 1 | -1) => {
     const el = rail.current;
@@ -48,7 +55,7 @@ export default function ListingCarousel({ title, items, href, query }: Props) {
             </Link>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className={`shrink-0 items-center gap-2 ${overflowing ? "flex" : "hidden"}`}>
           <button type="button" onClick={() => scroll(-1)} disabled={atStart} aria-label={`Scroll ${title} left`} className={arrow}>
             <ChevronLeft size={16} />
           </button>

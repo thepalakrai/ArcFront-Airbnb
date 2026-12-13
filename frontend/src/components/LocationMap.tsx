@@ -1,11 +1,17 @@
-/** Lightweight map: an OpenStreetMap embed centred on the listing (no API key needed). */
+"use client";
+
+import dynamic from "next/dynamic";
+
+const Inner = dynamic(() => import("./LocationMapInner"), {
+  ssr: false,
+  loading: () => <div className="skeleton h-[360px] w-full" />,
+});
+
+/** Small Leaflet map with a single marker (OpenStreetMap tiles, no API key). Client-only. */
 export default function LocationMap({ lat, lng, label }: { lat: number; lng: number; label: string }) {
-  const d = 0.04;
-  const bbox = [lng - d, lat - d, lng + d, lat + d].join("%2C");
-  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
   return (
-    <div className="overflow-hidden rounded-xl border border-line">
-      <iframe title={`Map of ${label}`} src={src} className="h-[360px] w-full border-0" loading="lazy" />
+    <div className="relative z-0 overflow-hidden rounded-xl border border-line">
+      <Inner lat={lat} lng={lng} label={label} />
     </div>
   );
 }

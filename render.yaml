@@ -11,8 +11,28 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.3"
+      - key: JWT_SECRET            # signs login tokens - generated once by Render
+        generateValue: true
       - key: CORS_ORIGINS
-        value: https://YOUR-APP.vercel.app
-    # NOTE: the free plan has an ephemeral disk, so SQLite is re-created and
-    # re-seeded on every restart. Attach a persistent disk and set
-    # DATABASE_URL=sqlite:////var/data/airbnb.db to keep bookings across deploys.
+        value: https://YOUR-APP.vercel.app   # PLACEHOLDER: replace with your real Vercel URL after the first deploy
+      - key: PUBLIC_BASE_URL       # this service's own public URL (used for uploaded photo + iCal links)
+        value: https://stayly-api.onrender.com   # PLACEHOLDER: replace with the URL Render assigns to this service
+      - key: EXPOSE_DEV_TOKENS     # demo has no email provider: show reset/verify links in the UI. Turn off for real use.
+        value: "1"
+    # NOTE: the free plan has an ephemeral disk, so SQLite AND uploaded photos are wiped on every restart
+    # (the database is re-seeded; uploads are lost). On a paid plan, uncomment the disk below and the two
+    # env vars to keep them. The booking_nights table (the double-booking guard) lives in the same SQLite file.
+    #
+    # disk:
+    #   name: stayly-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # (and under envVars:)
+    #   - key: DATABASE_URL
+    #     value: sqlite:////var/data/airbnb.db
+    #   - key: UPLOAD_DIR
+    #     value: /var/data/uploads
+    #
+    # SQLite is a single-writer database: keep numInstances at 1 (the default). The booking_nights primary key
+    # keeps overlapping bookings out even with several workers on one file, but SQLite itself is not meant for
+    # horizontal scaling - move to Postgres before running several instances.

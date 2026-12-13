@@ -2,6 +2,12 @@ import { format, parseISO } from "date-fns";
 import { CURRENCIES, type Currency, DEFAULT_CURRENCY } from "./localization";
 
 let displayCurrency: Currency = DEFAULT_CURRENCY;
+// Live INR->X rates from the API (falls back to the static table in localization.ts)
+let liveRates: Record<string, number> = {};
+
+export function setLiveRates(r: Record<string, number> | null) {
+  liveRates = r ?? {};
+}
 
 export function setDisplayCurrency(code: string) {
   displayCurrency = CURRENCIES.find((c) => c.code === code) ?? DEFAULT_CURRENCY;
@@ -12,7 +18,7 @@ export function currentCurrency() {
 }
 
 export const inr = (n: number) => {
-  const amount = Math.round(n * displayCurrency.rate);
+  const amount = Math.round(n * (liveRates[displayCurrency.code] ?? displayCurrency.rate));
   return displayCurrency.symbol + amount.toLocaleString(displayCurrency.locale);
 };
 

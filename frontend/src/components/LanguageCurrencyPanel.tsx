@@ -3,10 +3,14 @@
 import { Check, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { TRANSLATED_LANGUAGES, useT } from "@/lib/i18n";
 import { CURRENCIES, LANGUAGES } from "@/lib/localization";
 
+const hasTranslation = (code: string) => TRANSLATED_LANGUAGES.includes(code.split("-")[0].toLowerCase());
+
 export default function LanguageCurrencyPanel() {
-  const { language, currency, setLanguage, setCurrency } = useApp();
+  const { language, currency, setLanguage, setCurrency, rates } = useApp();
+  const t = useT();
   const [languageQuery, setLanguageQuery] = useState("");
   const [currencyQuery, setCurrencyQuery] = useState("");
 
@@ -48,7 +52,7 @@ export default function LanguageCurrencyPanel() {
                 key={l.code}
                 onClick={() => setLanguage(l.code)}
                 aria-pressed={selected}
-                className={`flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left transition last:border-b-0 hover:bg-wash ${selected ? "bg-wash" : ""}`}
+                className={`flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left transition last:border-b-0 hover:bg-wash focus-visible:bg-wash focus-visible:outline-none ${selected ? "bg-wash" : ""}`}
               >
                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-ink bg-ink text-white" : "border-[#b0b0b0]"}`}>
                   {selected && <Check size={13} strokeWidth={3} />}
@@ -57,10 +61,18 @@ export default function LanguageCurrencyPanel() {
                   <span className="block truncate font-medium">{l.native}</span>
                   <span className="block truncate text-xs text-ink-soft">{l.english} · {l.region}</span>
                 </span>
+                {hasTranslation(l.code) && (
+                  <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Translated</span>
+                )}
               </button>
             );
           })}
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+          {hasTranslation(language.code)
+            ? "Languages marked \"Translated\" have a full interface translation."
+            : `${language.english} isn't translated yet, so the interface text stays in English. Languages marked "Translated" are fully supported.`}
+        </p>
       </section>
 
       <section aria-label="Currency">
@@ -87,7 +99,7 @@ export default function LanguageCurrencyPanel() {
                 key={c.code}
                 onClick={() => setCurrency(c.code)}
                 aria-pressed={selected}
-                className={`flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left transition last:border-b-0 hover:bg-wash ${selected ? "bg-wash" : ""}`}
+                className={`flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left transition last:border-b-0 hover:bg-wash focus-visible:bg-wash focus-visible:outline-none ${selected ? "bg-wash" : ""}`}
               >
                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-ink bg-ink text-white" : "border-[#b0b0b0]"}`}>
                   {selected && <Check size={13} strokeWidth={3} />}
@@ -100,11 +112,13 @@ export default function LanguageCurrencyPanel() {
             );
           })}
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+          Prices are charged in INR. Converted amounts are estimates using {rates?.source === "live" ? "live" : "approximate"} rates.
+        </p>
       </section>
 
       <p className="text-xs leading-relaxed text-ink-soft md:col-span-2">
-        Your language and currency preferences apply across Stayly. Prices are converted from the host&apos;s
-        listing currency using approximate rates for this demo.
+        Your language and currency preferences are saved on this device and apply across Stayly.
       </p>
     </div>
   );

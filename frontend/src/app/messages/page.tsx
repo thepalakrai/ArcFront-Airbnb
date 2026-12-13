@@ -1,5 +1,12 @@
-import ComingSoon from "@/components/ComingSoon";
+import { Suspense } from "react";
+import MessagesApp from "@/components/messages/MessagesApp";
+
+export const metadata = { title: "Messages" };
 
 export default function MessagesPage() {
-  return <ComingSoon title="Messages" blurb="Messaging between guests and hosts is a placeholder in this demo and will be available in a future release." />;
+  return (
+    <Suspense fallback={<div className="page-x py-8"><div className="skeleton h-[60vh] w-full rounded-2xl" /></div>}>
+      <MessagesApp />
+    </Suspense>
+  );
 }

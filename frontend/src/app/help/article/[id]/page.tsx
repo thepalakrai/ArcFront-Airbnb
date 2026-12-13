@@ -32,10 +32,10 @@ export default function HelpArticlePage() {
     <main>
       <div className="border-b border-line bg-white">
         <div className="page-x flex h-[76px] items-center gap-5">
-          <Link href="/help" className="flex items-center gap-4" aria-label="Help Centre home">
+          <div className="flex items-center gap-4">
             <Logo />
-            <span className="hidden border-l border-line pl-4 text-lg font-semibold sm:block">Help Centre</span>
-          </Link>
+            <Link href="/help" className="hidden border-l border-line pl-4 text-lg font-semibold sm:block">Help Centre</Link>
+          </div>
           <div className="relative ml-auto hidden w-[280px] md:block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
             <input
@@ -130,6 +130,11 @@ export default function HelpArticlePage() {
                 ><ThumbsDown size={16} /> No</button>
               </div>
               {feedback && <p className="mt-3 text-sm text-ink-soft">Thanks for your feedback.</p>}
+              {feedback === "down" && (
+                <p className="mt-2 text-sm">
+                  Still stuck? <Link href="/help#contact" className="font-semibold underline">Contact support</Link>.
+                </p>
+              )}
             </div>
           </article>
         </div>

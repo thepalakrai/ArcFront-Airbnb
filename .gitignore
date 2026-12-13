@@ -1,17 +1,26 @@
-# python
-.venv/
-backend/.venv/
+# python (any virtualenv: .venv, .venv-win, venv ...)
+.venv*/
+backend/.venv*/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 backend/*.db
+backend/*.db-journal
+backend/*.db-wal
+backend/*.db-shm
+
+# local secrets - copy the .env.example files instead
+backend/.env
+frontend/.env.local
 
 # node / next
 frontend/node_modules/
 frontend/.next/
-frontend/.env.local
 frontend/next-env.d.ts
 *.tsbuildinfo
 
 # misc
 .DS_Store
+backend/uploads/
+frontend/coverage/

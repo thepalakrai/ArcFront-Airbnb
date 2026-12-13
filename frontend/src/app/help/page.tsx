@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { Logo } from "@/components/Logo";
+import ContactSupport from "./ContactSupport";
 import { ROLES, ROLE_CONTENT, getArticle, searchArticles, type Role } from "@/lib/helpData";
 
 function ArticleRow({ id }: { id: string }) {
@@ -41,6 +42,10 @@ export default function HelpPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
     if (q) setQuery(q);
+    if (window.location.hash === "#contact") {
+      const t = setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+      return () => clearTimeout(t);
+    }
   }, []);
   const results = searchArticles(query);
   const content = ROLE_CONTENT[role];
@@ -49,10 +54,10 @@ export default function HelpPage() {
     <main>
       <div className="border-b border-line bg-white">
         <div className="page-x flex h-[76px] items-center gap-5">
-          <Link href="/" className="flex items-center gap-4" aria-label="Stayly home">
+          <div className="flex items-center gap-4">
             <Logo />
-            <span className="hidden border-l border-line pl-4 text-lg font-semibold sm:block">Help Centre</span>
-          </Link>
+            <Link href="/help" className="hidden border-l border-line pl-4 text-lg font-semibold sm:block">Help Centre</Link>
+          </div>
           <div className="relative ml-auto hidden w-[280px] md:block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
             <input
@@ -75,7 +80,7 @@ export default function HelpPage() {
         <div className="mx-auto mt-8 flex max-w-[780px] items-center gap-3 rounded-full border border-line px-5 py-4 shadow-search transition focus-within:border-ink">
           <Search size={20} className="shrink-0" />
           <input
-            autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
+            value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Search" aria-label="Search help articles"
             className="w-full bg-transparent text-base outline-none"
           />
@@ -117,11 +122,11 @@ export default function HelpPage() {
               <div>
                 <h2 className="text-xl font-semibold">We&apos;re here for you</h2>
                 <p className="mt-1 text-[15px] text-ink-soft">
-                  Log in to get help with your reservations, account, and more.
+                  Browse the guides below, or send our team a support request.
                 </p>
               </div>
               {user ? (
-                <Link href="/account-settings" className="btn-dark !rounded-lg">Your account</Link>
+                <Link href="#contact" className="btn-dark !rounded-lg">Contact support</Link>
               ) : (
                 <button onClick={openLogin} className="btn-dark !rounded-lg">Log in or sign up</button>
               )}
@@ -152,12 +157,14 @@ export default function HelpPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Tile icon={<ShieldCheck size={26} />} title="Our community policies" subtitle="How we build a foundation of trust." href="/help/article/217" />
               <Tile icon={<LifeBuoy size={26} />} title="Safety tips and guidelines" subtitle="Resources to help travellers stay safe." href="/help/article/218" />
-              <Tile icon={<MessageCircle size={26} />} title="Need to get in touch?" subtitle="We'll start with some questions and get you to the right place." href="/help/article/219" />
-              <Tile icon={<UserRound size={26} />} title="Give us feedback" subtitle="You can also give us feedback." href="/help/article/219" />
+              <Tile icon={<MessageCircle size={26} />} title="Need to get in touch?" subtitle="Send our team a support request." href="#contact" />
+              <Tile icon={<UserRound size={26} />} title="Report a problem" subtitle="How to report a listing, person or safety concern." href="/help/article/reporting" />
             </div>
           </section>
         </>
       )}
+
+      <ContactSupport />
     </main>
   );
 }

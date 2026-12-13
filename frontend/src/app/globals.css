@@ -2,12 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --c-ink: 34 34 34;
+  --c-ink-soft: 113 113 113;
+  --c-line: 221 221 221;
+  --c-wash: 247 247 247;
+  --surface: #ffffff;
+}
 
-html, body { background: #fff; color: #222; }
+:root.dark {
+  color-scheme: dark;
+  --c-ink: 240 240 240;
+  --c-ink-soft: 165 165 165;
+  --c-line: 62 62 62;
+  --c-wash: 34 34 34;
+  --surface: #141414;
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+html, body { background: var(--surface); color: rgb(var(--c-ink)); }
+
+.dark .bg-white { background-color: #1f1f1f !important; }
+.dark .bg-wash { background-color: #2a2a2a !important; }
+.dark .btn-dark { background-color: #f3f3f3 !important; color: #141414 !important; }
+.dark .btn-dark:hover { background-color: #d9d9d9 !important; }
+.dark .input { border-color: #555; }
+.dark .skeleton { background: #2b2b2b; }
+.dark .thin-scrollbar { scrollbar-color: #555 transparent; }
+.dark .thin-scrollbar::-webkit-scrollbar-thumb { background: #555; }
+.dark .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(0.85); }
 body { font-family: theme("fontFamily.sans"); -webkit-font-smoothing: antialiased; }
 
-.dark body, .dark html { background: #121212; color: #f0f0f0; }
 
 @layer components {
   .btn-primary {
@@ -20,7 +47,7 @@ body { font-family: theme("fontFamily.sans"); -webkit-font-smoothing: antialiase
     @apply inline-flex items-center justify-center rounded-lg border border-ink px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-wash active:scale-[0.98] disabled:opacity-50;
   }
   .input {
-    @apply w-full rounded-lg border border-[#b0b0b0] bg-white px-3 py-3 text-base text-ink outline-none transition focus:border-ink focus:ring-1 focus:ring-ink;
+    @apply w-full rounded-lg border border-[#b0b0b0] bg-white px-3 py-3 text-base text-ink placeholder:text-ink-soft outline-none transition focus:border-ink focus:ring-1 focus:ring-ink;
   }
   .chip {
     @apply rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-ink;
@@ -34,6 +61,12 @@ body { font-family: theme("fontFamily.sans"); -webkit-font-smoothing: antialiase
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* slim, always-visible scrollbar for dropdown panels */
+.thin-scrollbar { scrollbar-width: thin; scrollbar-color: #c4c4c4 transparent; }
+.thin-scrollbar::-webkit-scrollbar { width: 6px; }
+.thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.thin-scrollbar::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 9999px; }
+
 /* skeleton shimmer */
 @keyframes shimmer { 100% { transform: translateX(100%); } }
 .skeleton { position: relative; overflow: hidden; background: #ebebeb; }
@@ -42,3 +75,12 @@ body { font-family: theme("fontFamily.sans"); -webkit-font-smoothing: antialiase
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
   animation: shimmer 1.4s infinite;
 }
+
+
+/* Leaflet: price pins */
+.price-pin {
+  background: var(--surface); color: rgb(var(--c-ink)); border: 1px solid rgb(var(--c-line));
+  border-radius: 9999px; padding: 4px 10px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25); transform: translate(-50%, -50%); width: max-content;
+}
+.price-pin.active { background: rgb(var(--c-ink)); color: var(--surface); z-index: 1000 !important; }

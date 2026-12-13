@@ -7,9 +7,10 @@ const config: Config = {
     extend: {
       colors: {
         brand: { DEFAULT: "#FF385C", dark: "#E31C5F", deeper: "#D70466" },
-        ink: { DEFAULT: "#222222", soft: "#717171" },
-        line: "#DDDDDD",
-        wash: "#F7F7F7",
+        // driven by CSS variables so the .dark theme in globals.css can swap them
+        ink: { DEFAULT: "rgb(var(--c-ink) / <alpha-value>)", soft: "rgb(var(--c-ink-soft) / <alpha-value>)" },
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        wash: "rgb(var(--c-wash) / <alpha-value>)",
       },
       fontFamily: {
         sans: [

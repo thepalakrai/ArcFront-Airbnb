@@ -1,105 +1,174 @@
 "use client";
 
-import { ChevronLeft, CreditCard, Star } from "lucide-react";
+import { differenceInCalendarDays } from "date-fns";
+import { ChevronLeft, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import CancellationPolicyText from "@/components/CancellationPolicy";
+import PriceBreakdown, { quoteToLines } from "@/components/PriceBreakdown";
 import { useApp } from "@/context/AppContext";
-import { api, ApiError } from "@/lib/api";
-import { inr, longDate, plural } from "@/lib/format";
+import { api, ApiError, errorMessage } from "@/lib/api";
+import { fromISO, inr, longDate, plural } from "@/lib/format";
 import type { ListingDetail, Quote } from "@/lib/types";
+import MockPaymentForm from "@/components/MockPaymentForm";
+import SafeImage from "@/components/SafeImage";
 
-/** Mocked checkout: nothing is charged; the booking is persisted server-side after validation. */
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const num = (s: string | null, d: number) => {
+  const n = Number(s);
+  return s !== null && Number.isFinite(n) && n >= 0 ? Math.floor(n) : d;
+};
+const clock = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (Number.isNaN(h)) return t;
+  const d = new Date(2000, 0, 1, h, m || 0);
+  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+};
+
+/** Booking summary + mock card step (simulated, nothing is charged) + confirm. */
 function Checkout() {
   const { id } = useParams<{ id: string }>();
   const sp = useSearchParams();
   const router = useRouter();
   const { user, ready, openLogin, toast } = useApp();
+  const listingId = Number(id);
   const checkIn = sp.get("check_in") ?? "";
   const checkOut = sp.get("check_out") ?? "";
-  const guests = Number(sp.get("guests") ?? 1);
+  const guests = Math.max(1, num(sp.get("guests"), 1));
+  const infants = num(sp.get("infants"), 0);
+  const pets = num(sp.get("pets"), 0);
+  const adultsParam = sp.get("adults");
+  const childrenParam = sp.get("children");
 
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** fatal: the trip can't be booked as described (bad params, dates gone, 422 from the quote) */
+  const [fatal, setFatal] = useState<string | null>(null);
+  /** recoverable: a failed submit */
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [card, setCard] = useState({ number: "4242 4242 4242 4242", expiry: "12/30", cvv: "123", zip: "141001" });
+
+  const paramsOk = Number.isInteger(listingId) && ISO.test(checkIn) && ISO.test(checkOut) && fromISO(checkOut) > fromISO(checkIn);
 
   useEffect(() => {
-    if (!checkIn || !checkOut) { setError("Missing dates"); return; }
-    api.listing(Number(id)).then(setListing).catch((e) => setError(e.message));
-    api.quote(Number(id), checkIn, checkOut).then(setQuote).catch((e) => setError(e.message));
-  }, [id, checkIn, checkOut]);
+    if (!paramsOk) { setFatal("The dates in this link aren't valid."); return; }
+    let live = true;
+    api.listing(listingId).then((l) => live && setListing(l)).catch((e) => live && setFatal(errorMessage(e)));
+    api.quote(listingId, { check_in: checkIn, check_out: checkOut, guests, pets })
+      .then((q) => live && setQuote(q))
+      .catch((e) => live && setFatal(errorMessage(e)));
+    return () => { live = false; };
+  }, [paramsOk, listingId, checkIn, checkOut, guests, pets]);
 
   useEffect(() => { if (ready && !user) openLogin(); }, [ready, user, openLogin]);
 
-  const pay = async () => {
+  const confirm = async () => {
     setSubmitting(true);
+    setSubmitError(null);
     try {
-      const b = await api.book({ listing_id: Number(id), check_in: checkIn, check_out: checkOut, guests });
-      toast("Reservation confirmed!");
+      const b = await api.book({ listing_id: listingId, check_in: checkIn, check_out: checkOut, guests, infants, pets });
+      toast("Booking confirmed!");
       router.replace(`/trips/${b.id}?new=1`);
     } catch (e) {
-      const msg = e instanceof ApiError ? e.message : "Something went wrong";
+      const msg = errorMessage(e, "Couldn't complete the booking");
+      setSubmitError(msg);
       toast(msg, "error");
-      if (e instanceof ApiError && e.status === 409) setError(msg);
       setSubmitting(false);
+      // another guest took the dates meanwhile: re-check so the page reflects it
+      if (e instanceof ApiError && e.status === 409) setFatal(msg);
     }
   };
 
-  if (error) {
+  const back = `/listings/${id}`;
+  if (fatal) {
     return (
-      <div className="page-narrow py-24 text-center">
-        <h1 className="text-2xl font-semibold">We couldn&apos;t complete this reservation</h1>
-        <p className="mt-2 text-ink-soft">{error}</p>
-        <Link href={`/listings/${id}`} className="btn-dark mt-6">Choose different dates</Link>
-      </div>
+      <main className="page-narrow py-24 text-center">
+        <h1 className="text-2xl font-semibold">We couldn&apos;t set up this booking</h1>
+        <p className="mt-2 text-ink-soft" role="alert">{fatal}</p>
+        <Link href={back} className="btn-dark mt-6">Choose different dates</Link>
+      </main>
     );
   }
-  if (!listing || !quote) return <div className="page-narrow py-10"><div className="skeleton h-96 rounded-xl" /></div>;
+  if (ready && !user) {
+    return (
+      <main className="page-narrow py-24 text-center">
+        <h1 className="text-2xl font-semibold">Log in to confirm your booking</h1>
+        <p className="mt-2 text-ink-soft">Your trip details are saved in this page&apos;s link.</p>
+        <button className="btn-dark mt-6" onClick={openLogin}>Log in</button>
+      </main>
+    );
+  }
+  if (!listing || !quote || !ready) {
+    return <main className="page-narrow py-10" aria-busy="true"><div className="skeleton h-96 rounded-xl" /></main>;
+  }
+  if (user && user.id === listing.host.id) {
+    return (
+      <main className="page-narrow py-24 text-center">
+        <h1 className="text-2xl font-semibold">This is your own listing</h1>
+        <p className="mt-2 text-ink-soft">Hosts can&apos;t book their own place.</p>
+        <Link href={back} className="btn-dark mt-6">Back to the listing</Link>
+      </main>
+    );
+  }
 
-  const field = "input";
+  const adults = adultsParam !== null ? num(adultsParam, guests) : guests;
+  const children = childrenParam !== null ? num(childrenParam, 0) : 0;
+  const nights = differenceInCalendarDays(fromISO(checkOut), fromISO(checkIn));
+  const parts = [adultsParam !== null ? `${plural(adults, "adult")}${children ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}` : plural(guests, "guest")];
+  if (infants) parts.push(plural(infants, "infant"));
+  if (pets) parts.push(plural(pets, "pet"));
+
   return (
     <main className="page-narrow pb-20 pt-10">
       <div className="mb-8 flex items-center gap-4">
-        <Link href={`/listings/${id}`} aria-label="Back" className="rounded-full p-2 hover:bg-wash"><ChevronLeft size={20} /></Link>
-        <h1 className="text-[32px] font-semibold">Confirm and pay</h1>
+        <Link href={back} aria-label="Back to listing" className="rounded-full p-2 hover:bg-wash"><ChevronLeft size={20} /></Link>
+        <h1 className="text-[32px] font-semibold">Review and confirm</h1>
       </div>
 
       <div className="grid gap-16 lg:grid-cols-[1fr_440px]">
         <div className="space-y-10">
-          <section>
-            <h2 className="mb-4 text-[22px] font-semibold">Your trip</h2>
-            <div className="flex justify-between"><div><div className="font-semibold">Dates</div><div className="text-ink-soft">{longDate(checkIn)} → {longDate(checkOut)}</div></div></div>
-            <div className="mt-4"><div className="font-semibold">Guests</div><div className="text-ink-soft">{plural(guests, "guest")}</div></div>
-          </section>
-
-          <section className="border-t border-line pt-10">
-            <h2 className="mb-4 flex items-center gap-2 text-[22px] font-semibold"><CreditCard size={22} /> Pay with</h2>
-            <p className="mb-4 rounded-lg bg-wash p-3 text-sm text-ink-soft">This is a demo — payments are mocked. No card is charged and nothing here is stored.</p>
-            <div className="overflow-hidden rounded-lg">
-              <input className={`${field} rounded-b-none`} value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value })} aria-label="Card number" placeholder="Card number" />
-              <div className="grid grid-cols-2">
-                <input className={`${field} rounded-none border-t-0`} value={card.expiry} onChange={(e) => setCard({ ...card, expiry: e.target.value })} aria-label="Expiration" placeholder="MM/YY" />
-                <input className={`${field} rounded-none border-l-0 border-t-0`} value={card.cvv} onChange={(e) => setCard({ ...card, cvv: e.target.value })} aria-label="CVV" placeholder="CVV" />
+          <section aria-labelledby="trip-h">
+            <h2 id="trip-h" className="mb-4 text-[22px] font-semibold">Your trip</h2>
+            <dl className="space-y-4">
+              <div>
+                <dt className="font-semibold">Dates</dt>
+                <dd className="text-ink-soft">{longDate(checkIn)} → {longDate(checkOut)} · {plural(nights, "night")}</dd>
+                <dd className="text-sm text-ink-soft">Check-in after {clock(listing.check_in_time)}, checkout before {clock(listing.check_out_time)}</dd>
               </div>
-              <input className={`${field} rounded-t-none border-t-0`} value={card.zip} onChange={(e) => setCard({ ...card, zip: e.target.value })} aria-label="PIN code" placeholder="PIN code" />
-            </div>
+              <div>
+                <dt className="font-semibold">Guests</dt>
+                <dd className="text-ink-soft">{parts.join(" · ")}</dd>
+              </div>
+            </dl>
+            <Link href={back} className="mt-3 inline-block text-sm font-semibold underline">Change dates or guests</Link>
+          </section>
+
+          <section className="border-t border-line pt-10" aria-labelledby="policy-h">
+            <h2 id="policy-h" className="mb-4 text-[22px] font-semibold">Cancellation policy</h2>
+            <CancellationPolicyText policy={listing.cancellation_policy} checkIn={checkIn} />
+          </section>
+
+          <section className="border-t border-line pt-10" aria-labelledby="rules-h">
+            <h2 id="rules-h" className="mb-4 text-[22px] font-semibold">Ground rules</h2>
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              <li>Maximum {plural(listing.max_guests, "guest")}</li>
+              <li>{listing.pets_allowed ? "Pets allowed" : "No pets"}</li>
+              <li>{listing.smoking_allowed ? "Smoking allowed" : "No smoking"}</li>
+              <li>{listing.events_allowed ? "Events allowed" : "No parties or events"}</li>
+            </ul>
+            {listing.house_rules.trim() && <p className="mt-3 line-clamp-6 whitespace-pre-line break-words text-sm text-ink-soft">{listing.house_rules}</p>}
+            <p className="mt-3 text-sm text-ink-soft">Please follow the house rules and treat your host&apos;s home like your own.</p>
           </section>
 
           <section className="border-t border-line pt-10">
-            <h2 className="mb-2 text-[22px] font-semibold">Ground rules</h2>
-            <p className="text-ink-soft">We ask every guest to remember a few simple things: follow the house rules, treat your host&apos;s home like your own.</p>
-            <button className="btn-primary mt-8 w-full sm:w-auto sm:min-w-[260px]" onClick={pay} disabled={submitting}>
-              {submitting ? "Confirming…" : `Confirm and pay ${inr(quote.total)}`}
-            </button>
+            <MockPaymentForm onValid={confirm} busy={submitting} error={submitError} amountLabel={inr(quote.total)} />
           </section>
         </div>
 
-        <aside className="h-fit rounded-xl border border-line p-6 lg:sticky lg:top-28">
+        <aside className="h-fit rounded-xl border border-line p-6 lg:sticky lg:top-28" aria-label="Price details">
           <div className="flex gap-4 border-b border-line pb-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={listing.images[0]?.url} alt="" className="h-24 w-28 rounded-lg object-cover" />
+            <SafeImage src={listing.images[0]?.url} alt="" className="h-24 w-28 rounded-lg bg-wash object-cover" />
             <div className="min-w-0">
               <div className="text-xs text-ink-soft">{listing.property_type}</div>
               <div className="font-medium leading-snug">{listing.title}</div>
@@ -107,12 +176,7 @@ function Checkout() {
             </div>
           </div>
           <h3 className="mb-4 mt-6 text-[22px] font-semibold">Price details</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between"><span>{inr(quote.price_per_night)} × {plural(quote.nights, "night")}</span><span>{inr(quote.subtotal)}</span></div>
-            <div className="flex justify-between"><span>Cleaning fee</span><span>{inr(quote.cleaning_fee)}</span></div>
-            <div className="flex justify-between"><span>Stayly service fee</span><span>{inr(quote.service_fee)}</span></div>
-            <div className="flex justify-between border-t border-line pt-4 font-semibold"><span>Total</span><span>{inr(quote.total)}</span></div>
-          </div>
+          <PriceBreakdown p={quoteToLines(quote)} />
         </aside>
       </div>
     </main>

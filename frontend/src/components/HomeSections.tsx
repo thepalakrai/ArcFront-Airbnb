@@ -1,15 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import type { ListingCardData } from "@/lib/types";
 import ListingCarousel from "./ListingCarousel";
 import { isGuestFavourite, ListingSkeleton } from "./ListingCard";
+
+interface Section {
+  title: { key: string; fallback: string; vars?: Record<string, string> };
+  items: ListingCardData[];
+  href?: string;
+}
 
 const UNIQUE_CATEGORIES = ["Treehouses", "Cabins", "Historical homes", "Desert", "Amazing pools"];
 
 /** Builds the homepage rows from real listing data — no invented locations. */
 export default function HomeSections() {
+  const t = useT();
   const [items, setItems] = useState<ListingCardData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +31,7 @@ export default function HomeSections() {
         return [...res.items, ...next.items];
       })
       .then((all) => { setItems(all); setError(null); })
-      .catch((e) => setError(e instanceof Error ? e.message : "Something went wrong"))
+      .catch((e) => setError(errorMessage(e)))
       .finally(() => setLoading(false));
   }, []);
 
@@ -33,8 +41,19 @@ export default function HomeSections() {
     return () => window.removeEventListener("stayly:user-changed", load);
   }, [load]);
 
-  const sections = useMemo(() => {
+  const sections = useMemo((): Section[] => {
     if (items.length === 0) return [];
+
+    const rowSize = 14;
+    const fillRow = (list: ListingCardData[]) => {
+      if (list.length >= rowSize) return list.slice(0, rowSize);
+      const ids = new Set(list.map((l) => l.id));
+      const anchor = list[0];
+      const distance = (l: ListingCardData) =>
+        Math.hypot(l.latitude - anchor.latitude, l.longitude - anchor.longitude);
+      const nearby = items.filter((l) => !ids.has(l.id)).sort((a, b) => distance(a) - distance(b));
+      return [...list, ...nearby].slice(0, rowSize);
+    };
 
     const byCity = new Map<string, ListingCardData[]>();
     items.forEach((l) => byCity.set(l.city, [...(byCity.get(l.city) ?? []), l]));
@@ -43,8 +62,8 @@ export default function HomeSections() {
       .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
       .slice(0, 4)
       .map(([city, list]) => ({
-        title: `Available in ${city} this weekend`,
-        items: list,
+        title: { key: "home.staysin", fallback: "Stays in {city}", vars: { city } },
+        items: fillRow(list),
         href: `/?location=${encodeURIComponent(city)}`,
       }));
 
@@ -58,11 +77,11 @@ export default function HomeSections() {
 
     return [
       ...cityRows,
-      { title: "Popular homes near you", items: popular },
-      { title: "Guest favourite stays", items: favourites },
-      { title: "Explore unique stays", items: unique },
-      { title: "Beachfront escapes", items: beach },
-      { title: "Countryside retreats", items: countryside },
+      { title: { key: "home.popular", fallback: "Popular homes near you" }, items: popular },
+      { title: { key: "home.favourites", fallback: "Guest favourite stays" }, items: favourites },
+      { title: { key: "home.unique", fallback: "Explore unique stays" }, items: unique },
+      { title: { key: "home.beach", fallback: "Beachfront escapes" }, items: beach },
+      { title: { key: "home.countryside", fallback: "Countryside retreats" }, items: countryside },
     ];
   }, [items]);
 
@@ -77,12 +96,18 @@ export default function HomeSections() {
   if (error) {
     return (
       <div className="py-20 text-center">
-        <h3 className="text-xl font-semibold">We couldn&apos;t load stays</h3>
-        <p className="mt-2 text-ink-soft">{error}. Is the API running?</p>
-        <button className="btn-dark mt-6" onClick={load}>Try again</button>
+        <h3 className="text-xl font-semibold">{t("grid.error", "We couldn't load stays")}</h3>
+        <p className="mt-2 text-ink-soft">{error}</p>
+        <button className="btn-dark mt-6" onClick={load}>{t("common.retry", "Try again")}</button>
       </div>
     );
   }
 
-  return <>{sections.map((s) => <ListingCarousel key={s.title} {...s} />)}</>;
+  return (
+    <>
+      {sections.map((s) => (
+        <ListingCarousel key={s.title.key + (s.title.vars?.city ?? "")} title={t(s.title.key, s.title.fallback, s.title.vars)} items={s.items} href={s.href} />
+      ))}
+    </>
+  );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { useT } from "@/lib/i18n";
 import { Logo } from "./Logo";
 
 const INSPIRATION = [
@@ -18,7 +19,8 @@ const COLUMNS = [
   {
     title: "Support",
     links: [
-      ["Help Centre", "/help"],
+      ["Help Center", "/help"],
+      ["Contact support", "/help#contact"],
       ["Get help with a safety issue", "/help"],
       ["Stayly Cover", "/help"],
       ["Anti-discrimination", "/help"],
@@ -59,7 +61,8 @@ const COLUMNS = [
 
 export default function Footer() {
   const [tab, setTab] = useState(0);
-  const { language, currency } = useApp();
+  const { language, currency, openLanguage } = useApp();
+  const t = useT();
   const current = INSPIRATION[tab];
 
   return (
@@ -90,7 +93,11 @@ export default function Footer() {
               <h4 className="mb-3 font-semibold">{col.title}</h4>
               <ul className="space-y-2">
                 {col.links.map(([label, href]) => (
-                  <li key={label}><Link href={href} className="text-ink hover:underline">{label}</Link></li>
+                  <li key={label}>
+                    <Link href={href} className="text-ink hover:underline focus-visible:underline focus-visible:outline-none">
+                      {label === "Help Center" ? t("nav.help", label) : label}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -104,7 +111,12 @@ export default function Footer() {
             <Logo />
             <span>© 2026 Stayly, Inc. · A demo marketplace — not affiliated with any real booking company.</span>
           </div>
-          <Link href="/language-currency" className="hover:underline">{language.native} · {currency.symbol} {currency.code}</Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/help#contact" className="hover:underline">Contact support</Link>
+            <button onClick={openLanguage} aria-label="Language and currency" className="hover:underline">
+              {language.native} · {currency.symbol} {currency.code}
+            </button>
+          </div>
         </div>
       </div>
     </footer>
