@@ -7,7 +7,9 @@ from datetime import date, timedelta
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from . import config, models, reviewing, schemas
@@ -186,8 +188,11 @@ def reserve_nights(db: Session, booking: models.Booking) -> None:
     """Claim every night of a confirmed booking. The (listing_id, night) primary key makes the database
     reject an overlapping booking even across several worker processes (raises IntegrityError on flush)."""
     for i in range(booking.nights):
-        db.add(models.BookingNight(listing_id=booking.listing_id, booking_id=booking.id,
-                                   night=booking.check_in + timedelta(days=i)))
+        db.add(models.BookingNight(
+            listing_id=booking.listing_id,
+            booking_id=booking.id,
+            night=booking.check_in + timedelta(days=i),
+        ))
 
 
 def release_nights(db: Session, booking_id: int) -> None:
@@ -195,19 +200,49 @@ def release_nights(db: Session, booking_id: int) -> None:
 
 
 def backfill_booking_nights(db: Session) -> int:
-    """Create night rows for confirmed bookings that have none (seed data, or a database created before
-    the guard existed). Idempotent; legacy overlaps are skipped instead of crashing start-up."""
+    """Create night rows for confirmed bookings that have none.
+    Supports both SQLite and PostgreSQL; legacy overlaps are skipped.
+    """
+    dialect = db.get_bind().dialect.name
+
+    if dialect == "postgresql":
+        dialect_insert = pg_insert
+    elif dialect == "sqlite":
+        dialect_insert = sqlite_insert
+    else:
+        raise RuntimeError(f"Unsupported database dialect: {dialect}")
+
     have = select(models.BookingNight.booking_id).distinct()
-    rows = db.scalars(select(models.Booking).where(models.Booking.status == "confirmed",
-                                                   models.Booking.id.not_in(have))).all()
+
+    rows = db.scalars(
+        select(models.Booking).where(
+            models.Booking.status == "confirmed",
+            models.Booking.id.not_in(have),
+        )
+    ).all()
+
     added = 0
-    for b in rows:
-        for i in range(b.nights):
-            res = db.execute(insert(models.BookingNight).prefix_with("OR IGNORE").values(
-                listing_id=b.listing_id, booking_id=b.id, night=b.check_in + timedelta(days=i)))
-            added += res.rowcount or 0
-    db.commit()
-    return added
+
+    try:
+        for b in rows:
+            for i in range(b.nights):
+                stmt = dialect_insert(models.BookingNight).values(
+                    listing_id=b.listing_id,
+                    booking_id=b.id,
+                    night=b.check_in + timedelta(days=i),
+                ).on_conflict_do_nothing(
+                    index_elements=["listing_id", "night"]
+                )
+
+                result = db.execute(stmt)
+                added += result.rowcount or 0
+
+        db.commit()
+        return added
+
+    except Exception:
+        db.rollback()
+        raise
 
 
 def merge_days(days: list[date]) -> list[tuple[date, date]]:
